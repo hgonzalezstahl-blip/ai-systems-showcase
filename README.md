@@ -5,6 +5,16 @@
 
 I build governed multi-agent AI systems and use them to run real work: engineering delivery, business operations, research, and knowledge management. The production repositories are private; this showcase documents the architecture and the patterns that make them safe to operate. Live demos are available on request.
 
+## Guided tour (10 minutes)
+
+If you want to understand these systems in one pass, read in this order:
+
+1. **Architecture overview.** The [System 1 diagram](#system-1-claude-arsenal-personal-multi-agent-framework) below shows the shape every system here shares: orchestrator, specialist agents, deterministic gates, persistent memory.
+2. **Least privilege as code.** [examples/agent-definition.md](examples/agent-definition.md) is a full, sanitized agent definition showing how a tools allowlist makes the permission boundary physical rather than aspirational.
+3. **Untrusted-input isolation.** [patterns/untrusted-input-isolation.md](patterns/untrusted-input-isolation.md) shows how external content is parsed without ever becoming instructions.
+4. **Deterministic gates.** [patterns/deterministic-gates.md](patterns/deterministic-gates.md) covers why a process reporting success is not evidence, and how ground-truth verification catches the failures that self-reports hide.
+5. **Provenance.** [patterns/provenance-gates.md](patterns/provenance-gates.md) shows how every externally-facing claim is traced to a source line before anything ships.
+
 ---
 
 ## System 1: Claude Arsenal (personal multi-agent framework)
@@ -71,4 +81,4 @@ The common thread, and the subject of my graduate work in AI management and poli
 
 ---
 
-*This repository contains architecture documentation and pattern writeups only. See [patterns/](patterns/) for implementation-level detail.*
+*This repository contains architecture documentation and pattern writeups only. See [patterns/](patterns/) for implementation-level detail and [examples/](examples/) for a sanitized agent definition.*
