@@ -14,6 +14,7 @@ If you want to understand these systems in one pass, read in this order:
 3. **Untrusted-input isolation.** [patterns/untrusted-input-isolation.md](patterns/untrusted-input-isolation.md) shows how external content is parsed without ever becoming instructions.
 4. **Deterministic gates.** [patterns/deterministic-gates.md](patterns/deterministic-gates.md) covers why a process reporting success is not evidence, and how ground-truth verification catches the failures that self-reports hide.
 5. **Provenance.** [patterns/provenance-gates.md](patterns/provenance-gates.md) shows how every externally-facing claim is traced to a source line before anything ships.
+6. **Memory governance.** [patterns/memory-governance.md](patterns/memory-governance.md) covers how agent-written memory is kept from silently becoming truth: supersede-never-overwrite, demand-driven verification, and a lint that had to fail before it was trusted.
 
 ---
 
@@ -21,8 +22,8 @@ If you want to understand these systems in one pass, read in this order:
 
 A multi-agent system built on Claude Code that runs my engineering and business workflows end to end.
 
-- **40+ specialist agents** organized under domain orchestrators: engineering (architecture, backend, frontend, database, integration, testing, security, performance, observability, DevOps, debugging), marketing, finance, UX persona testing, competitive research, and a defensive prompt red-team agent.
-- **50+ skills** acting as deterministic quality gates: code review, adversarial review, systems diagnosis, no-fabrication provenance checks, retrospective learning capture.
+- **35 specialist agents** organized under domain orchestrators: engineering (architecture, backend, frontend, database, integration, testing, security, performance, observability, DevOps, debugging), marketing, finance, UX persona testing, competitive research, and a defensive prompt red-team agent.
+- **56 skills** acting as deterministic quality gates: code review, adversarial review, systems diagnosis, no-fabrication provenance checks, retrospective learning capture. Plus **9 path-scoped rule files** that load domain conventions on demand.
 - **Model tiering and cost routing**: every agent spawn is right-sized (model and reasoning effort per task) with quality floors for security and architecture work.
 - **Compounding memory**: persistent cross-session memory, post-ship retrospectives, and a self-improving loop that converts recurring patterns into reusable skills.
 
@@ -37,6 +38,8 @@ flowchart LR
     M --> O
 ```
 
+*Counts are computed from the live source tree at the time of writing (35 agent definitions, 56 skills, 9 rule files), never estimated or rounded up. Stating a computed number is itself one of the system's provenance rules.*
+
 ## System 2: Personal AI Second Brain
 
 An agentic RAG system over a 370+ document markdown knowledge hive.
@@ -45,6 +48,16 @@ An agentic RAG system over a 370+ document markdown knowledge hive.
 - **Isolated untrusted-input readers**: emails, scraped pages, transcripts, and third-party documents are parsed by sandboxed reader agents that treat content strictly as data, a working defense against prompt injection.
 - **Provenance discipline**: durable claims carry citations to their source; a no-fabrication gate maps every externally-facing claim to a sourced line before anything ships.
 - **Privacy engineering**: classification of every store (public, private, guarded), leak registers checked before external output, and automated nightly maintenance (triage, lint, index refresh) via scheduled headless agents.
+
+```mermaid
+flowchart LR
+    S[External sources<br/>email · web · transcripts] --> IR[Isolated readers<br/>data-only contract]
+    IR --> H[(Markdown hive<br/>cited claims)]
+    Q[Question] --> RET[Hybrid retrieval<br/>BM25 · vector · HyDE]
+    H --> RET
+    RET --> A[Cited answer]
+    N[Nightly maintenance<br/>triage · lint · reindex] --> H
+```
 
 ## System 3: RebornOS (AI operations for a real business)
 
@@ -55,6 +68,18 @@ A company brain and AI ops layer running a live hospitality operation.
 - **Reliability engineering**: fail-closed tool-loading guards (a session that cannot load its tools refuses to start rather than running degraded), session queuing, and deduplication.
 - The replication pattern is documented so the system can be stood up for other businesses.
 
+```mermaid
+flowchart LR
+    G[Guest messages<br/>untrusted input] --> GB[Guest bot<br/>reader posture]
+    M[Manager] --> MB[Manager bot]
+    GB --> K[(Knowledge corpus)]
+    MB --> K
+    GB --> P[PMS API]
+    MB --> P
+    FC[Fail-closed guard<br/>no tools = no session] -.-> GB
+    FC -.-> MB
+```
+
 ## System 4: Agentic job-application pipeline
 
 An evaluator-optimizer pipeline that turns job sourcing into interview-ready applications.
@@ -63,6 +88,16 @@ An evaluator-optimizer pipeline that turns job sourcing into interview-ready app
 - Document generation gated by a **reader panel**: simulated ATS screener, recruiter, HR partner, and hiring manager must all advance a package before it ships; failures loop back with required fixes.
 - **Human-in-the-loop submission**: a browser agent fills applications from a canonical profile; a human reviews and clicks every submit.
 - Cell-level Google Sheets integration (own OAuth client, Sheets API) keeps a single source of truth between local state and cloud trackers.
+
+```mermaid
+flowchart LR
+    SRC[Sourcing<br/>APIs · boards · email digests] --> IR[Isolated readers] --> SC[Scoring rubric]
+    SC --> GEN[Document generator]
+    GEN --> RP{Reader panel<br/>ATS · recruiter · HR · HM}
+    RP -->|must-fix| GEN
+    RP -->|all advance| HS[Human-reviewed submit]
+    HS --> T[(Tracker, single source of truth)]
+```
 
 ---
 
@@ -77,7 +112,16 @@ The common thread, and the subject of my graduate work in AI management and poli
 | Humans gate irreversible actions | Approval gates on submissions, sends, deletions, and payments |
 | Least privilege | Per-agent tool allowlists; secrets never enter repositories or memory |
 | Adversarial verification | Red-team agent for prompts, refute-first review panels for findings |
-| Cost governance | Model tiering per task with quality floors for critical work |
+
+These principles are operated as a five-part governance suite:
+
+| Governance layer | Implementation |
+|---|---|
+| **Memory governance** | Agent-written memory is versioned, corrected by supersession (never overwritten), and verified on demand via a read-path pull log; see [patterns/memory-governance.md](patterns/memory-governance.md) |
+| **Access governance** | Scheduled audits of repository visibility, collaborator grants, and share links against declared intent, so permission drift is detected instead of discovered |
+| **Privacy governance** | Every store carries a classification (public, private, guarded); leak registers of never-ship items are checked against the final artifact, not the draft |
+| **Process provenance** | Runs-before-prose: write-ups transcribe on-disk run artifacts, and deterministic gates verify ground truth instead of trusting a process's self-report |
+| **Cost and model governance** | Every agent spawn is right-sized by model and reasoning effort, with quality floors below which security and architecture work never drops |
 
 ---
 
