@@ -23,7 +23,7 @@ If you want to understand these systems in one pass, read in this order:
 A multi-agent system built on Claude Code that runs my engineering and business workflows end to end.
 
 - **35 specialist agents** organized under domain orchestrators: engineering (architecture, backend, frontend, database, integration, testing, security, performance, observability, DevOps, debugging), marketing, finance, UX persona testing, competitive research, and a defensive prompt red-team agent.
-- **56 skills** acting as deterministic quality gates: code review, adversarial review, systems diagnosis, no-fabrication provenance checks, retrospective learning capture. Plus **9 path-scoped rule files** that load domain conventions on demand.
+- **57 skills** acting as deterministic quality gates: code review, adversarial review, systems diagnosis, no-fabrication provenance checks, retrospective learning capture. Plus **9 path-scoped rule files** that load domain conventions on demand.
 - **Model tiering and cost routing**: every agent spawn is right-sized (model and reasoning effort per task) with quality floors for security and architecture work.
 - **Compounding memory**: persistent cross-session memory, post-ship retrospectives, and a self-improving loop that converts recurring patterns into reusable skills.
 
@@ -38,7 +38,7 @@ flowchart LR
     M --> O
 ```
 
-*Counts are computed from the live source tree at the time of writing (35 agent definitions, 56 skills, 9 rule files), never estimated or rounded up. Stating a computed number is itself one of the system's provenance rules.*
+*Counts are computed from the live source tree at the time of writing (35 agent definitions, 57 skills, 9 rule files), never estimated or rounded up. Stating a computed number is itself one of the system's provenance rules.*
 
 ## System 2: Personal AI Second Brain
 
