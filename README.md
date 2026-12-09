@@ -15,6 +15,7 @@ If you want to understand these systems in one pass, read in this order:
 4. **Deterministic gates.** [patterns/deterministic-gates.md](patterns/deterministic-gates.md) covers why a process reporting success is not evidence, and how ground-truth verification catches the failures that self-reports hide.
 5. **Provenance.** [patterns/provenance-gates.md](patterns/provenance-gates.md) shows how every externally-facing claim is traced to a source line before anything ships.
 6. **Memory governance.** [patterns/memory-governance.md](patterns/memory-governance.md) covers how agent-written memory is kept from silently becoming truth: supersede-never-overwrite, demand-driven verification, and a lint that had to fail before it was trusted.
+7. **Fleet registry.** [patterns/fleet-registry.md](patterns/fleet-registry.md) shows how one validated file, checked daily against the live machines, keeps every automation on the right machine and account, and moves work before a weekly limit stops it.
 
 ---
 
@@ -97,6 +98,29 @@ flowchart LR
     RP -->|must-fix| GEN
     RP -->|all advance| HS[Human-reviewed submit]
     HS --> T[(Tracker, single source of truth)]
+```
+
+## System 5: Switchboard (capacity-aware routing and fleet control)
+
+The control plane for the systems above. It decides which engine each routine step runs on, and which machine and account each automation runs under.
+
+- **Evidence-gated routing.** Workflows stay in code. At each step that needs judgment (classify, extract, score, draft), they call one client. It routes by a table that only test results may change: a new engine first runs in shadow beside the current one, then on a small share of live runs, then as the default, each stage behind a kill switch. The client also refuses any engine that the sensitivity tier of the step's data does not allow. A measured baseline started it: 62.8% of measured usage ran on the most expensive model, and 13 of 226 sessions accounted for 69.8% of it.
+- **One fleet registry.** Every host, subscription account, workload and shared resource lives in one validated file. A daily check compares it with the live machines, and a load model projects each account's week, so work moves before a limit stops it. See [patterns/fleet-registry.md](patterns/fleet-registry.md).
+- **Measured readiness.** A read-only audit of 60 planned and running workloads across 5 hosts found, for example, that 3 of 7 recent unattended job runs were skipped because they shared a browser profile with interactive work. The chosen fix, one profile per unattended workload, is not yet live: it was first verified flag by flag against the installed tool versions.
+- **Privacy at every boundary.** Account logins are registered by an attended check that proves it starts no session and stores only a hash. Every push is scanned for keys, contact details and leak-register terms, and account ids are caught by hashing candidates against the stored hashes, so nobody handles a raw id.
+- **Status, December 2026.** The routing client, its contracts and the account registry are built and reviewed. Routes stay off until their probes pass, so no production traffic is routed yet. The fleet registry, its drift check and the load model are built and tested, and their security review and daily schedule are next.
+
+```mermaid
+flowchart LR
+    W[Workloads<br/>tasks · loops · crons · CI · headless runs] --> REG[(Fleet registry<br/>hosts · accounts · resources · policies)]
+    REG --> CHK{Daily check<br/>drift · login lane · privacy}
+    CHK -->|RED or new AMBER| AL[Alert to the owner]
+    STEP[Fuzzy step] --> LLM[One client]
+    LLM --> RT{Routing table<br/>tier gate · probe results only}
+    RT --> ENG[Cheapest engine that passed]
+    ENG --> MET[(Usage meter · weekly budget brake)]
+    MET --> LOAD[Load model<br/>headroom per account]
+    LOAD -->|lane runs short| MV[Move a whole workload]
 ```
 
 ---
