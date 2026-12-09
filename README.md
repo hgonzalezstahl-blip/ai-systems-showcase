@@ -87,7 +87,7 @@ An evaluator-optimizer pipeline that turns job sourcing into interview-ready app
 
 - Multi-channel sourcing (API scrapers, job boards, email digest parsing through isolated readers) with a calibrated scoring rubric.
 - Document generation gated by a **reader panel**: simulated ATS screener, recruiter, HR partner, and hiring manager must all advance a package before it ships; failures loop back with required fixes.
-- **Human-in-the-loop submission**: a browser agent fills applications from a canonical profile; a human reviews and clicks every submit.
+- **Human-in-the-loop submission**: a browser agent fills applications from a canonical profile and stops before the final click. Questions without a sourced answer go to a human. Once every answer is known, the orchestrating agent, a Claude Code session, makes the final click under the human's standing approval.
 - Cell-level Google Sheets integration (own OAuth client, Sheets API) keeps a single source of truth between local state and cloud trackers.
 
 ```mermaid
@@ -96,7 +96,7 @@ flowchart LR
     SC --> GEN[Document generator]
     GEN --> RP{Reader panel<br/>ATS · recruiter · HR · HM}
     RP -->|must-fix| GEN
-    RP -->|all advance| HS[Human-reviewed submit]
+    RP -->|all advance| HS[Submit under human approval]
     HS --> T[(Tracker, single source of truth)]
 ```
 
@@ -105,10 +105,11 @@ flowchart LR
 The control plane for the systems above. It decides which engine each routine step runs on, and which machine and account each automation runs under.
 
 - **Evidence-gated routing.** Workflows stay in code. At each step that needs judgment (classify, extract, score, draft), they call one client. It routes by a table that only test results may change: a new engine first runs in shadow beside the current one, then on a small share of live runs, then as the default, each stage behind a kill switch. The client also refuses any engine that the sensitivity tier of the step's data does not allow. A measured baseline started it: 62.8% of measured usage ran on the most expensive model, and 13 of 226 sessions accounted for 69.8% of it.
-- **One fleet registry.** Every host, subscription account, workload and shared resource lives in one validated file. A daily check compares it with the live machines, and a load model projects each account's week, so work moves before a limit stops it. See [patterns/fleet-registry.md](patterns/fleet-registry.md).
+- **One fleet registry.** Every host, subscription account, workload and shared resource lives in one validated file. A check run on each machine compares it with that machine, and a load model projects each account's week, so work moves before a limit stops it. See [patterns/fleet-registry.md](patterns/fleet-registry.md).
 - **Measured readiness.** A read-only audit of 60 planned and running workloads across 5 hosts found, for example, that 3 of 7 recent unattended job runs were skipped because they shared a browser profile with interactive work. The chosen fix, one profile per unattended workload, is not yet live: it was first verified flag by flag against the installed tool versions.
 - **Privacy at every boundary.** Account logins are registered by an attended check that proves it starts no session and stores only a hash. Every push is scanned for keys, contact details and leak-register terms, and account ids are caught by hashing candidates against the stored hashes, so nobody handles a raw id.
-- **Status, December 2026.** The routing client, its contracts and the account registry are built and reviewed. Routes stay off until their probes pass, so no production traffic is routed yet. The fleet registry, its drift check and the load model are built and tested, and their security review and daily schedule are next.
+- **Status, December 2026.** The routing client, its contracts and the account registry are built and reviewed. Routes stay off until their probes pass, so no production traffic is routed yet. The fleet registry, its drift check and the load model are built and tested. Their first security review failed on one high-severity finding, so a fix and a fresh review come before the daily schedule.
+- **Read more.** The architecture, the safety engineering, what is built and what is not, and the lessons so far are in [systems/switchboard.md](systems/switchboard.md).
 
 ```mermaid
 flowchart LR
