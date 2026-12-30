@@ -1,6 +1,6 @@
 # Pattern: Untrusted-Input Isolation
 
-**Problem.** Any agent that reads external content (email, scraped job postings, uploaded documents, chat from customers) is exposed to prompt injection: instructions embedded in data that try to hijack the agent.
+**Problem.** Any agent that reads external content (email, web pages, uploaded documents, chat from customers) is exposed to prompt injection: instructions embedded in data that try to hijack the agent.
 
 **Pattern.** Never let the orchestrating agent read raw external content. Route it through an isolated reader agent with a hard contract:
 

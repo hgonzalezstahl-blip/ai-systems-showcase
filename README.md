@@ -87,7 +87,7 @@ The common thread, and the subject of my graduate work in AI management and poli
 |---|---|
 | Untrusted input never becomes instructions | Isolated reader agents, data-only parsing contracts |
 | No fabricated claims | Provenance maps: every external claim traces to a sourced line |
-| Humans gate irreversible actions | Approval gates on submissions, sends, deletions, and payments |
+| Irreversible actions are limited | A person makes every payment and releases direct messages to people; destructive commands are blocked by deny rules |
 | Least privilege | Per-agent tool allowlists; secrets never enter repositories or memory |
 | Adversarial verification | Red-team agent for prompts, refute-first review panels for findings |
 
