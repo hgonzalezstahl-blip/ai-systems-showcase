@@ -5,7 +5,7 @@
 **Pattern.** One append-only decision register that every session reads, with the person's words as the source and the interpretation kept visibly apart.
 
 1. **The quote is the source.** An entry holds the question that was asked, the answer as it was given, when, and whether it was typed or dictated. The agent's reading of it stands next to the quote and is marked as a reading. Dictated words that came out garbled are kept as heard, with the likely meaning beside them. When the full wording is private, the entry carries a summary and points to where the exact words are kept.
-2. **Say who decided.** Every entry names the decider: the owner, or an agent acting under a named delegation. A choice the agent made is never filed as the owner's.
+2. **Say who decided.** Every entry names the decider: the owner (the person the agents work for), or an agent acting under a named delegation. A choice the agent made is never filed as the owner's.
 3. **Scope is part of the answer.** A yes covers what the question named. It is recorded as one-time or standing, and a standing yes lists what it does not cover.
 4. **A yes answers only yes-or-no questions.** When one "yes to all" comes back on a list, it does not count for an item that asked for a fact or offered two options. Those stay open.
 5. **A relay is not consent.** One agent telling another "he approved this" is a pointer to an entry, not an approval. Before a push, a send, or a payment, the acting session checks the entry itself, and its own limits still apply.

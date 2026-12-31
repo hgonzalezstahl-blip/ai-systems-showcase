@@ -14,7 +14,7 @@
 
 **Release texts get the same treatment.** For a document or a deck the re-checker is a cold reader: a fresh context that sees only the finished pages and answers the questions the real audience will ask. A wrong answer is a defect in the page. After a fix, a new reader is used, because the first one already knows what the page meant to say.
 
-**Two war stories.** A go-live script printed that another job was still running, then replaced the live file anyway: it reported the condition but did not act on it. The rule since then is that every condition of a go must be able to stop the script. Separately, a reviewed and drilled script was started inside a new wrapper with one different shell setting. The files it wrote became unreadable for one service, which stayed down until the permissions were repaired. The review had covered the script, not the wrapper, and the wrapper was untested code on a live server.
+**Two war stories.** A go-live script printed that another job was still running, then replaced the live file anyway: it reported the condition but did not act on it. The rule since then is that every condition of a go must be able to stop the script. Separately, a reviewed and drilled script was started inside a new wrapper with one different shell setting. The files it wrote became unreadable for another program, which stayed down until the permissions were repaired. The review had covered the script, not the wrapper, and the wrapper was untested code.
 
 **Where I run it.** Scheduled scripts, task definitions, launchers, and the prompts that unattended agents read. Code in a repository with its own review and CI goes through that pipeline instead.
 
