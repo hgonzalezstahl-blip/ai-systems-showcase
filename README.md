@@ -18,6 +18,12 @@ If you want to understand these systems in one pass, read in this order:
 5. **Least privilege as code.** [examples/agent-definition.md](examples/agent-definition.md) is a full, sanitized agent definition showing how a tools allowlist makes the permission boundary physical rather than aspirational.
 6. **Untrusted-input isolation.** [patterns/untrusted-input-isolation.md](patterns/untrusted-input-isolation.md) shows how external content is parsed without ever becoming instructions.
 
+**Added in December 2026**, three patterns that came out of running these systems every day:
+
+- **Staged go-live.** [patterns/staged-go-live.md](patterns/staged-go-live.md) covers how a change to something that already runs is proven, re-checked by a context that did not write it, approved byte for byte, and kept one step away from undo.
+- **Decision records.** [patterns/decision-records.md](patterns/decision-records.md) shows how the owner's own words stay the source of a decision, so that a permission cannot grow by paraphrase.
+- **Shared capacity.** [patterns/shared-capacity.md](patterns/shared-capacity.md) covers the one slot rule that lets many agent sessions and scheduled jobs share a single machine.
+
 ---
 
 ## System 1: One governed body of knowledge (personal AI second brain)
@@ -44,7 +50,7 @@ flowchart LR
 A multi-agent system built on Claude Code that runs my engineering and research workflows end to end.
 
 - **35 specialist agents** organized under domain orchestrators: engineering (architecture, backend, frontend, database, integration, testing, security, performance, observability, DevOps, debugging), marketing, finance, UX persona testing, competitive research, and a defensive prompt red-team agent.
-- **57 skills** acting as deterministic quality gates: code review, adversarial review, systems diagnosis, no-fabrication provenance checks, retrospective learning capture. Plus **9 path-scoped rule files** that load domain conventions on demand.
+- **82 skills**, reusable procedures and quality gates: code review, adversarial review, systems diagnosis, no-fabrication provenance checks, staged go-live, retrospective learning capture. Plus **9 path-scoped rule files** that load domain conventions on demand.
 - **Model tiering and cost routing**: every agent spawn is right-sized (model and reasoning effort per task) with quality floors for security and architecture work.
 - **Compounding memory**: persistent cross-session memory, post-ship retrospectives, and a self-improving loop that converts recurring patterns into reusable skills.
 
@@ -59,7 +65,7 @@ flowchart LR
     M --> O
 ```
 
-*Counts are computed from the live source tree at the time of writing (35 agent definitions, 57 skills, 9 rule files), never estimated or rounded up. Stating a computed number is itself one of the system's provenance rules.*
+*Counts are computed from the version-controlled source tree on December 31, 2026 (35 agent definitions, 82 skills, 9 rule files), never estimated or rounded up. Stating a computed number is itself one of the system's provenance rules.*
 
 ## System 3: Switchboard (evidence-gated model routing)
 
@@ -90,6 +96,8 @@ The common thread, and the subject of my graduate work in AI management and poli
 | Irreversible actions are limited | A person makes every payment and releases direct messages to people; destructive commands are blocked by deny rules |
 | Least privilege | Per-agent tool allowlists; secrets never enter repositories or memory |
 | Adversarial verification | Red-team agent for prompts, refute-first review panels for findings |
+| No change to an unattended job goes live on its author's word | A second context re-checks it, the owner approves exact bytes, and the way back exists first; see [patterns/staged-go-live.md](patterns/staged-go-live.md) |
+| Permission is quoted, not paraphrased | An append-only decision register with the owner's words as the source; see [patterns/decision-records.md](patterns/decision-records.md) |
 
 These principles are operated as a five-part governance suite:
 
