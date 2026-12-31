@@ -11,7 +11,7 @@
 5. **Quiet means quiet.** While a sensitive job runs, nobody starts heavy work, including the coordinator.
 6. **Raise the limit by changing the check.** More memory or a larger budget does not lift the rule by itself. Each launcher's own check is changed and reviewed first; until then the old limit applies to it.
 
-**Three lessons from running it.** First, the bottleneck was not the one I assumed. The machine had memory and computing power to spare; what stalled the jobs was the number of programs being started, because every agent action starts several small ones. Second, an overlap checker had already flagged a clash before it happened, but the line sat among many known warnings and nobody acted. A warning that lives among accepted warnings is not a control. Third, the gate once said "quiet" at the very minute a job was due: the scheduler had already moved on to showing the next run, so the gate now also has to look at what started in the last few minutes.
+**Two lessons from running it.** First, an overlap checker had already flagged a clash before it happened, but the line sat among many known warnings and nobody acted. A warning that lives among accepted warnings is not a control. Second, the gate once said "quiet" at the very minute a job was due: the scheduler had already moved on to showing the next run, so the gate now also has to look at what started in the last few minutes.
 
 **Where I run it.** The machine that hosts my scheduled agents, builds, and interactive sessions.
 
